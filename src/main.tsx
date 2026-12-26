@@ -4,7 +4,12 @@ import { createClient, Session } from '@supabase/supabase-js'
 import './index.css'
 
 const RECOVERY = location.hash.includes('type=recovery') // read before Supabase clears it
-const db = createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_ANON_KEY)
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL
+const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY
+const CONFIGURED = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY)
+// createClient throws when the URL/key are missing, which would blank the page;
+// fall back to harmless placeholders and show a setup message instead (see App).
+const db = createClient(SUPABASE_URL || 'https://placeholder.supabase.co', SUPABASE_ANON_KEY || 'placeholder-anon-key')
 
 let lang = 'en'
 try { lang = localStorage.getItem('lang') || 'en' } catch {}
@@ -57,6 +62,7 @@ function App() {
     const s = db.auth.onAuthStateChange((ev, v) => { setSession(v); if (ev === 'PASSWORD_RECOVERY') setRecovery(true) })
     return () => s.data.subscription.unsubscribe()
   }, [])
+  if (!CONFIGURED) return <div className="mx-auto max-w-md p-6"><div className={card + ' space-y-2'}><h1 className="text-xl font-bold">Smart Ledger — setup needed</h1><p>Supabase is not configured yet. Copy <code>.env.example</code> to <code>.env</code>, fill in <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code>, run the SQL migrations in <code>supabase/migrations/</code>, then restart the app.</p></div></div>
   return <main className="mx-auto max-w-2xl space-y-4 p-4">
     <header className="flex items-center justify-between rounded-2xl bg-emerald-900 p-4 text-white print:hidden">
       <h1 className="text-xl font-bold">📒 Smart Ledger</h1>
