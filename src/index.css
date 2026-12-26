@@ -1,0 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&display=swap');
+@import "tailwindcss";
+body { background:#f1f6f3; color:#12261f }
+[dir=rtl] body, [dir=rtl] input, [dir=rtl] select, [dir=rtl] button { font-family:'Noto Nastaliq Urdu','Jameel Noori Nastaleeq',system-ui,sans-serif; line-height:2.2 }
